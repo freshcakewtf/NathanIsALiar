@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>freshcake.org</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #111;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    button {
+      position: fixed;
+      max-width: 80vw;
+      padding: 1rem 1.4rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: 0;
+      border-radius: 8px;
+      background: #7CFC00;
+      color: #111;
+      cursor: pointer;
+      touch-action: none;
+      transition: left 0.18s ease-out, top 0.18s ease-out, transform 0.18s;
+    }
+  </style>
+</head>
+<body>
+  <button id="sell" type="button">Sell freshcake.org back to me for $699</button>
+
+  <script>
+    const btn = document.getElementById('sell');
+    const mouse = { x: -1000, y: -1000 };
+
+    function gap(left, top) {
+      const dx = Math.max(left - mouse.x, 0, mouse.x - (left + btn.offsetWidth));
+      const dy = Math.max(top - mouse.y, 0, mouse.y - (top + btn.offsetHeight));
+      return Math.hypot(dx, dy);
+    }
+
+    function jump() {
+      const maxX = Math.max(0, window.innerWidth - btn.offsetWidth - 24);
+      const maxY = Math.max(0, window.innerHeight - btn.offsetHeight - 80);
+      let best = { left: 12, top: 40, far: -1 };
+      for (let i = 0; i < 20; i++) {
+        const left = 12 + Math.random() * maxX;
+        const top = 40 + Math.random() * maxY;
+        const far = gap(left, top);
+        if (far > best.far) best = { left, top, far };
+        if (far > 150 && i > 2) break;
+      }
+      btn.style.left = best.left + 'px';
+      btn.style.top = best.top + 'px';
+      btn.style.transform = `rotate(${Math.random() * 20 - 10}deg)`;
+    }
+
+    // Moves only when someone tries to click or tap it
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      jump();
+    });
+    // Keyboard presses (Enter or Space)
+    btn.addEventListener('click', e => {
+      if (e.detail === 0) jump();
+    });
+    // Keep it on screen if the window shrinks
+    addEventListener('resize', () => {
+      btn.style.left = Math.max(0, Math.min(btn.offsetLeft, window.innerWidth - btn.offsetWidth)) + 'px';
+      btn.style.top = Math.max(0, Math.min(btn.offsetTop, window.innerHeight - btn.offsetHeight)) + 'px';
+    });
+
+    btn.style.left = (window.innerWidth - btn.offsetWidth) / 2 + 'px';
+    btn.style.top = (window.innerHeight - btn.offsetHeight) / 2 + 'px';
+  </script>
+</body>
+</html>
